@@ -10,6 +10,8 @@ import { Log } from "./log.js";
 import * as html from "./html.js";
 import * as utils from "./utils.js";
 import * as storage from "./storage.js";
+import * as visualize from "./visualize.js";
+import * as simulation from "./simulation.js";
 
 class Main {
   constructor(params) {
@@ -31,17 +33,18 @@ class Main {
     this.dims = new Dims();
     this.dims.n_x = 400;
 
-    this.form_submit();
+    this.populate_values();
+    this.run_simulation();
   }
 
-  get_prob(id) {
+  get_float(id, min, max) {
     const e = document.getElementById(id);
     if (!e) {
       return 0;
     }
     var p = Number.parseFloat(e.value);
-    if (!(p >= 0 && p <= 1)) {
-      p = 0.5;
+    if (!(p >= min && p <= max)) {
+      p = (min + max) / 2;
     }
     e.value = p.toString();
     return p;
@@ -60,20 +63,36 @@ class Main {
     return p;
   }
 
-  form_submit() {
-    console.log("Submit");
-    this.probabilities.p_initial = this.get_prob("p_initial");
-    this.probabilities.p_1 = this.get_prob("p_1");
+  populate_value(id, value) {
+    const e = document.getElementById(id);
+    if (e) {
+      e.value = value.toString();
+    }
+  }
+
+  populate_values() {
+    this.populate_value("p_initial", this.probabilities.p_initial);
+    this.populate_value("p_1", this.probabilities.p_1);
+    this.populate_value("p_2", this.probabilities.p_2);
+    this.populate_value("n_iterations", this.params.n_iterations);
+    this.populate_value("sample_period", this.params.sample_period);
+    this.populate_value("random_seed", this.params.random_seed);
+    this.populate_value("width", this.dims.n_x);
+  }
+
+  run_simulation() {
+    this.probabilities.p_initial = this.get_float("p_initial", 0, 1);
+    this.probabilities.p_1 = this.get_float("p_1", 0, 1);
+    this.probabilities.p_2 = this.get_float("p_2", 0, 1);
     this.params.n_iterations = this.get_int("n_iterations", 0, 10000);
     this.params.sample_period = this.get_int("sample_period", 1, 10000);
     this.params.random_seed = this.get_int("random_seed", 1, 10000);
     this.dims.n_x = this.get_int("width", 10, 10000);
-    this.run_simulation();
+    this.run_simulation2();
     this.visualize_simulation();
-    console.log("Run");
   }
 
-  run_simulation() {
+  run_simulation2() {
     const t = new TopoBc();
     t.periodic = true;
 
