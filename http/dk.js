@@ -82,14 +82,14 @@ class Main {
     this.simulation.params.n_iterations = this.get_int(
       "n_iterations",
       0,
-      10000,
+      1000000,
     );
     this.simulation.params.sample_period = this.get_int(
       "sample_period",
       1,
-      10000,
+      100000,
     );
-    this.simulation.params.random_seed = this.get_int("random_seed", 1, 10000);
+    this.simulation.params.random_seed = this.get_int("random_seed", 1, 100000);
     this.simulation.dims.n_x = this.get_int("width", 10, 10000);
     this.simulation.run();
     this.redraw();
