@@ -9,7 +9,7 @@ import init, {
 import { Log } from "./log.js";
 
 export class Sim {
-  constructor(params) {
+  constructor() {
     this.probabilities = new Probabilities();
     this.probabilities.p_initial = 0.7;
     this.probabilities.p_1 = 0.5;
@@ -43,9 +43,7 @@ export class Sim {
     this.simulation.simulate();
   }
   n_results() {
-    return (
-      this.simulation.params.n_iterations / this.simulation.params.sample_period
-    );
+    return this.params.n_iterations / this.params.sample_period;
   }
   result(x) {
     return this.simulation.result(x);

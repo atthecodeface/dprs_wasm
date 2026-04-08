@@ -102,6 +102,40 @@
             </tr>
             <tr>
                 <td>
+                    <input type="checkbox" value="1" name="staggered" />
+                    <label for="staggered">Run Staggered DK</label>
+                </td>
+                <td>
+                    <input type="checkbox" value="1" name="staggered" />
+                    <label for="staggered">Run Non-Staggered DK</label>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <input
+                        id="zoom"
+                        type="range"
+                        value="0.1"
+                        min="1.0"
+                        max="10"
+                        onclick="window.main.redraw()"
+                        name="zoom"
+                    />
+                    <label for="zoom">Zoom</label>
+                </td>
+                <td>
+                    <input
+                        id="stagger"
+                        type="checkbox"
+                        value="1"
+                        name="stagger"
+                        onclick="window.main.redraw()"
+                    />
+                    <label for="stagger">Stagger</label>
+                </td>
+            </tr>
+            <tr>
+                <td>
                     <input
                         type="button"
                         value="Run simulation"

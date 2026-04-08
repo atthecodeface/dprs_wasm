@@ -11,6 +11,18 @@ all:
 start_http:
 	python3 -m http.server 3003
 
+help:
+    echo "If wasm-pack is installed this should build"
+    echo "   cargo install wasm-pack"
+    echo
+    echo "Then make"
+    echo
+    echo "to run a local server"
+    echo
+    echo "make start_http"
+    echo
+    echo "Then open a browser to http:://127.0.0.1:3003/http"
+
 
 .PHONY: dprs.zip
 dprs.zip:
