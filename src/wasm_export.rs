@@ -2,7 +2,37 @@ use directed_percolation::SimParameters;
 use directed_percolation::dk::{Cell1D, GrowthModel1D, LatticeModel1D};
 use directed_percolation::{BoundaryCondition, Topology};
 
-use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
+use wasm_bindgen::prelude::wasm_bindgen;
+
+#[wasm_bindgen]
+#[derive(Default, Clone, Copy)]
+pub enum SimulationKind {
+    #[default]
+    SimplifiedDomanyKinzel,
+    StaggeredDomanyKinzel,
+}
+
+impl From<SimulationKind> for directed_percolation::GrowthModelChoice {
+    fn from(p: SimulationKind) -> directed_percolation::GrowthModelChoice {
+        match p {
+            SimulationKind::SimplifiedDomanyKinzel => {
+                directed_percolation::GrowthModelChoice::SimplifiedDomanyKinzel
+            }
+            _ => directed_percolation::GrowthModelChoice::StaggeredDomanyKinzel,
+        }
+    }
+}
+
+impl From<directed_percolation::GrowthModelChoice> for SimulationKind {
+    fn from(p: directed_percolation::GrowthModelChoice) -> SimulationKind {
+        match p {
+            directed_percolation::GrowthModelChoice::SimplifiedDomanyKinzel => {
+                SimulationKind::SimplifiedDomanyKinzel
+            }
+            _ => SimulationKind::StaggeredDomanyKinzel,
+        }
+    }
+}
 
 #[wasm_bindgen]
 #[derive(Default, Clone, Copy)]
@@ -10,16 +40,66 @@ pub struct Params {
     pub n_iterations: usize,
     pub sample_period: usize,
     pub random_seed: usize,
+    pub initial_center: bool,
+    pub simulation_kind: SimulationKind,
+}
+
+impl From<&SimParameters> for Params {
+    fn from(p: &SimParameters) -> Params {
+        let mut s = Params::default();
+        s.n_iterations = p.n_iterations;
+        s.sample_period = p.sample_period;
+        s.random_seed = p.random_seed;
+        s.simulation_kind = p.growth_model_choice.into();
+        s.initial_center = matches![
+            p.initial_condition,
+            directed_percolation::InitialCondition::CentralSeed
+        ];
+        s
+    }
+}
+
+impl From<&Params> for SimParameters {
+    fn from(p: &Params) -> SimParameters {
+        let mut s = SimParameters::default();
+        s.n_iterations = p.n_iterations;
+        s.sample_period = p.sample_period;
+        s.random_seed = p.random_seed;
+        s.growth_model_choice = p.simulation_kind.into();
+        if p.initial_center {
+            s.initial_condition = directed_percolation::InitialCondition::CentralSeed;
+        } else {
+            s.initial_condition = directed_percolation::InitialCondition::Randomized;
+        }
+        s
+    }
 }
 
 #[wasm_bindgen]
 #[derive(Default, Clone, Copy)]
 pub struct Dims {
-    //pub growth_model_choice: GrowthModelChoice,
-    // pub dim: Dimension,
     pub n_x: usize,
     pub n_y: usize,
     pub n_z: usize,
+}
+
+impl From<&SimParameters> for Dims {
+    fn from(p: &SimParameters) -> Dims {
+        let mut s = Dims::default();
+        s.n_x = p.n_x;
+        s.n_y = p.n_y;
+        s.n_z = p.n_z;
+        s
+    }
+}
+impl From<&Dims> for SimParameters {
+    fn from(p: &Dims) -> SimParameters {
+        let mut s = SimParameters::default();
+        s.n_x = p.n_x;
+        s.n_y = p.n_y;
+        s.n_z = p.n_z;
+        s
+    }
 }
 
 #[wasm_bindgen]
@@ -28,6 +108,25 @@ pub struct Probabilities {
     pub p_initial: f64,
     pub p_1: f64,
     pub p_2: f64,
+}
+
+impl From<&SimParameters> for Probabilities {
+    fn from(p: &SimParameters) -> Probabilities {
+        let mut s = Probabilities::default();
+        s.p_initial = p.p_initial;
+        s.p_1 = p.p_1;
+        s.p_2 = p.p_2;
+        s
+    }
+}
+impl From<&Probabilities> for SimParameters {
+    fn from(p: &Probabilities) -> SimParameters {
+        let mut s = SimParameters::default();
+        s.p_initial = p.p_initial;
+        s.p_1 = p.p_1;
+        s.p_2 = p.p_2;
+        s
+    }
 }
 
 macro_rules! make_default_constructor {
@@ -55,35 +154,24 @@ pub struct TopoBc {
     pub fix_value: bool,
 }
 
-// pub do_edge_buffering: bool,
-// pub processing: Processing,
-// pub n_threads: usize,
-// pub n_iterations: usize,
-// pub sample_period: usize,
-// pub initial_condition: InitialCondition,
-// pub random_seed: usize,
-
 #[wasm_bindgen]
 #[derive(Default, Clone)]
 pub struct Parameters(SimParameters);
 
 macro_rules! getter_setter {
 {$(#[$outer:meta])* $t: ident, $get_fn:ident, $set_fn:ident,
-    ( $( $(#[$inner:ident $($args:tt)*])* $others:ident ),* $(,)? )  } => {
+    ( $( $(#[$inner:ident $($args:tt)*])* $others:ident ),* $(,)? ) } => {
 
 #[wasm_bindgen] impl Parameters {
     #[wasm_bindgen(setter)]
     pub fn $set_fn(&mut self, value: &$t) {
-        $( self.0.$others = value.$others; )*
+        let p : SimParameters = value.into();
+        $( self.0.$others = p.$others; )*
     }
 
     #[wasm_bindgen(getter)]
     pub fn $get_fn(&self) -> $t {
-       let x = $t {
-       $( $others : self.0.$others, )*
-        ..Default::default()
-       };
-       x
+        (&self.0).into()
     }
 }
     }
@@ -91,7 +179,7 @@ macro_rules! getter_setter {
 
 getter_setter! {Dims, dims, set_dims, (n_x, n_y, n_z)}
 getter_setter! {Probabilities, probabilities, set_probabilities, (p_initial, p_1, p_2)}
-getter_setter! {Params, params, set_params, (n_iterations, sample_period, random_seed)}
+getter_setter! {Params, params, set_params, (n_iterations, sample_period, random_seed,growth_model_choice, initial_condition)}
 
 #[wasm_bindgen]
 pub struct Simulation {
@@ -124,9 +212,6 @@ impl Simulation {
         use rand::rngs::ChaCha8Rng;
 
         self.parameters.0.do_edge_buffering = true;
-        self.parameters.0.initial_condition = directed_percolation::InitialCondition::Randomized;
-        self.parameters.0.growth_model_choice =
-            directed_percolation::GrowthModelChoice::StaggeredDomanyKinzel;
         self.parameters.0.n_threads = 1;
         self.parameters.0.processing = directed_percolation::Processing::Serial;
         let blah = directed_percolation::dk::simulation_nd::<

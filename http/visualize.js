@@ -8,7 +8,8 @@ export class Visualize {
     this.height = 0;
   }
 
-  canvas_simple(div_id, scale, stagger) {
+  canvas_simple(div_id, scale) {
+    const stagger = this.simulation.results_are_staggered();
     var x_ofs = 0;
     var x_scale = scale;
     var y_scale = scale;
