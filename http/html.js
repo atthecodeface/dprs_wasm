@@ -22,6 +22,13 @@ export class Element {
     return new Element(ele);
   }
 
+  add_tags(tag_values) {
+    for (const [tag, value] of Object.entries(tag_values)) {
+      this.ele[tag] = value;
+    }
+    return this;
+  }
+
   set_content(content) {
     //console.log(this.ele);
     if (content instanceof Node) {

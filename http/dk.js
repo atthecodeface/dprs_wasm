@@ -5,6 +5,8 @@ import * as utils from "./utils.js";
 import * as storage from "./storage.js";
 import * as visualize from "./visualize.js";
 import * as simulation from "./simulation.js";
+import * as simulation_controls from "./simulation_controls.js";
+import { tabbed_configure } from "./tabbed.js";
 
 class Main {
   constructor(params) {
@@ -12,6 +14,12 @@ class Main {
 
     this.simulation = new simulation.Sim();
     this.visualize = new visualize.Visualize(this.simulation);
+
+    this.simulation_controls = new simulation_controls.SimulationControls(
+      "2d_sc",
+      "2d_sim_controls",
+      2,
+    );
 
     // For staggered p_c = 0.705485152
     //
@@ -107,7 +115,7 @@ class Main {
     this.simulation.dims.n_x = this.get_int("width", 10, 10000);
   }
 
-  run_simulation() {
+  run_simulation(dims) {
     this.get_simulation_parameters();
     this.simulation.run();
     this.redraw();
@@ -124,6 +132,9 @@ class Main {
       return;
     }
   }
+  tab_selected(x) {
+    console.log("Selected tab", x);
+  }
 }
 
 window.main = null;
@@ -136,5 +147,10 @@ function complete_init() {
 window.addEventListener("load", (e) => {
   init().then(() => {
     complete_init();
+    tabbed_configure("#tab-list", (id) => {
+      if (window.main) {
+        window.main.tab_selected(id);
+      }
+    });
   });
 });
