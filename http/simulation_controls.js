@@ -49,7 +49,7 @@ export class SimulationControls {
     this.populate_value("n_iterations", parameters.params.n_iterations);
     this.populate_value("sample_period", parameters.params.sample_period);
     this.populate_value("random_seed", parameters.params.random_seed);
-    this.populate_value("width", parameters.dims.n_x);
+    this.populate_value("n_x", parameters.dims.n_x);
     document.getElementById("initial_center").checked =
       parameters.params.initial_center;
   }

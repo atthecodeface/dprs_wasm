@@ -25,7 +25,7 @@ class Main {
 
     params_1d.params.n_iterations = 600;
     params_1d.params.sample_period = 1;
-    params_1d.params.random_seed = 1;
+    params_1d.params.random_seed = 3;
 
     params_1d.dims.n_x = 400;
     params_1d.dims.n_y = 1;
